@@ -14,7 +14,7 @@ import os
 import re
 import subprocess
 import unicodedata
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
 from typing import Literal
@@ -104,8 +104,20 @@ def render_frontmatter(p: Post) -> str:
     return "\n".join(lines) + "\n\n"
 
 
+# 실측 2026-11-14·11-18: 새 PC(데스크탑)에서 첫 push가 자격 증명 창을 기다리며 멈췄다.
+# 예약 실행이라 아무도 창을 못 보고, 프로세스가 죽을 때까지 발행 기록(meta)이 저장되지 않아
+# 다음 실행마다 같은 글을 날짜만 바꿔 다시 커밋했다 — 한 메모가 3편으로 공개됐다.
+# 창을 띄우지 말고 실패시키고, 끝없이 기다리지 않는다.
+GIT_TIMEOUT = 180  # 초
+_GIT_ENV = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"}
+
+
 def _git(repo: Path, *args: str) -> str:
-    r = subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True)
+    try:
+        r = subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True,
+                           env=_GIT_ENV, timeout=GIT_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        raise PublishError(f"git {' '.join(args)} {GIT_TIMEOUT}초 안에 끝나지 않음 (자격 증명 확인)")
     if r.returncode != 0:
         raise PublishError(f"git {' '.join(args)} 실패: {r.stderr.strip()}")
     return r.stdout
@@ -122,6 +134,11 @@ def publish(post: Post) -> Path:
     branch = os.environ.get("LEAVE_LAB_BRANCH", "main")
 
     slug = post.slug or _slugify(post.title)
+    # 같은 slug가 다른 날짜로 이미 있으면 그 파일을 고친다(주소·날짜 유지). 앞 실행이 커밋 뒤
+    # 기록을 못 남기고 죽으면 다음 실행이 날짜만 바뀐 새 글을 또 만든다 — 위 GIT_TIMEOUT 주석.
+    existing = sorted((repo / "src/content/log" / post.lang).glob(f"????-??-??-{slug}.md"))
+    if existing:
+        post = replace(post, date=date.fromisoformat(existing[0].name[:10]))
     rel = Path("src/content/log") / post.lang / f"{post.date.isoformat()}-{slug}.md"
     target = repo / rel
     target.parent.mkdir(parents=True, exist_ok=True)

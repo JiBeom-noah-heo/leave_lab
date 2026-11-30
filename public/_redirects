@@ -3,3 +3,8 @@
 /sitemap.xml /sitemap-index.xml 301
 # www → 본 주소 리다이렉트는 이 파일의 호스트 규칙이 Pages에서 적용되지 않았다(2026-10-12 확인: www가 200으로 열림).
 # Cloudflare 대시보드 › Rules › Redirect Rules › 템플릿 "Redirect from WWW to root"로 처리한다.
+# 2026-11-19 같은 글이 push 멈춤으로 3번 발행됐다(static_site.GIT_TIMEOUT 주석). 남긴 글로 보낸다
+/log/2026-11-14-stock-sync-batch-rejection-2 /log/2026-11-19-stock-sync-batch-rejection-2/ 301
+/log/2026-11-14-stock-sync-batch-rejection-2/ /log/2026-11-19-stock-sync-batch-rejection-2/ 301
+/log/2026-11-18-stock-sync-batch-rejection-2 /log/2026-11-19-stock-sync-batch-rejection-2/ 301
+/log/2026-11-18-stock-sync-batch-rejection-2/ /log/2026-11-19-stock-sync-batch-rejection-2/ 301
