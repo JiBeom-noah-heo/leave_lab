@@ -1,0 +1,410 @@
+---
+// 촉디 스튜디오 소개. 블로그 글이 아니라 회사 소개 한 장이다 (메뉴·사이트맵에는 넣지 않는다).
+// 한국어·영어 두 벌을 한 페이지에 두고 [lang] 속성으로 한쪽만 보인다. ?lang=en 또는 #en 으로 영어 화면을 바로 연다.
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site';
+
+const bi = (ko: string, en: string) => ({ ko, en });
+const TITLE = bi('촉디 — AI 단면 쇼츠 스튜디오', 'Chok Dee — AI cross-section shorts studio');
+const description = '촉디는 건축·토목의 원리를 3D 단면으로 설명하는 세로형 지식 쇼츠를 만듭니다. 영상을 생성하고 조립하는 AI 영상 파이프라인과 영상 규격, 현재 단계를 소개합니다.';
+
+// 예시 스토리보드: 7장면 × 5초. 순서가 도해의 강조 묶음(f2~f7)과 1:1로 맞는다.
+const scenes = [
+  bi('이 건물의 무게는 결국 어디로 갈까요?', "Where does this building's weight end up?"),
+  bi('사람과 가구의 무게는 먼저 바닥판이 받습니다.', 'People and furniture press on the floor slabs first.'),
+  bi('바닥판은 무게를 기둥에 넘깁니다. 아래층 기둥일수록 큰 힘을 받습니다.', 'Slabs pass the weight to the columns. Lower columns carry more.'),
+  bi('가운데 코어는 바람과 지진처럼 옆에서 미는 힘을 버팁니다.', 'The central core resists sideways forces like wind and earthquakes.'),
+  bi('기초판은 기둥에서 내려온 힘을 넓게 펴서 받습니다.', 'The foundation slab spreads the force coming down the columns.'),
+  bi('땅이 무르면 말뚝이 그 힘을 단단한 암반까지 내려보냅니다.', 'Where the ground is soft, piles carry the force down to bedrock.'),
+  bi('지붕에서 암반까지 힘이 내려가는 이 길을 하중 경로라고 합니다.', 'This route, from roof to bedrock, is called the load path.'),
+];
+const steps = [
+  { title: bi('장면 설계', 'Scene design'), desc: bi('원리 하나를 골라 7개 장면으로 나누고, 장면마다 화면 설명을 씁니다.', 'Pick one principle, split it into seven scenes, and write a visual description for each.') },
+  { title: bi('대기열 등록', 'Queueing'), desc: bi('Python 스크립트가 장면들을 생성 대기열에 넣습니다.', 'A Python script puts the scenes into the generation queue.') },
+  { title: bi('영상 생성', 'Generation'), desc: bi('ComfyUI 워크플로에서 Wan 2.2 모델이 장면마다 5초 클립을 만듭니다.', 'In a ComfyUI workflow, the Wan 2.2 model renders one 5-second clip per scene.') },
+  { title: bi('조립', 'Assembly'), desc: bi('클립 7개를 이어 붙여 세로 영상 한 편으로 만듭니다.', 'The seven clips are joined into one vertical episode.') },
+  { title: bi('검수', 'Review'), desc: bi('사람이 내용과 화면을 확인한 뒤에 공개합니다.', 'A person checks the content and the visuals before anything is published.') },
+];
+const specs = [
+  { k: bi('형식', 'Style'), v: bi('출연자 없는 3D 단면 시뮬레이션', 'Faceless 3D cross-section simulation') },
+  { k: bi('주제', 'Subject'), v: bi('건축·토목 원리', 'Building and civil-engineering principles') },
+  { k: bi('생성 모델', 'Model'), v: bi('Wan 2.2 5B, 이후 14B로 전환', 'Wan 2.2 5B, moving to 14B') },
+  { k: bi('워크플로', 'Workflow'), v: bi('ComfyUI와 Python 대기열', 'ComfyUI with a Python queue') },
+  { k: bi('GPU 기준', 'GPU baseline'), v: bi('NVIDIA, VRAM 24 GB 이상', 'NVIDIA, 24 GB of VRAM or more') },
+];
+const stages = [
+  { on: true, label: bi('● 진행 중', '● In progress'), text: bi('첫 에피소드 테스트 렌더링. 대여한 클라우드 GPU에서 Wan 2.2 5B로 진행합니다.', 'Test render of the first episode, on a rented cloud GPU with Wan 2.2 5B.') },
+  { on: false, label: bi('다음', 'Next'), text: bi('14B 모델 전환, 상시 생성 서버 구축.', 'Move to the 14B model and set up an always-on generation server.') },
+  { on: false, label: bi('그다음', 'Later'), text: bi('채널 공개와 정기 업로드.', 'Open the channel and publish on a regular schedule.') },
+];
+const two = (n: number) => String(n).padStart(2, '0');
+---
+<Base title={TITLE.ko} description={description} noAds>
+  <main class="studio" id="studio" data-lang="ko" lang="ko" data-title-ko={TITLE.ko} data-title-en={TITLE.en}>
+
+    <section class="container hero">
+      <div class="hero-text">
+        <span class="eyebrow">STUDIO · <span lang="ko">촉디</span><span lang="en">CHOK DEE</span></span>
+        <h1><span lang="ko">구조물을 잘라서, 힘이 흐르는 길을 보여줍니다</span><span lang="en">We cut structures open to show where the forces go</span></h1>
+        <p class="lead"><span lang="ko">건축·토목의 원리를 3D 단면으로 설명하는 세로형 지식 쇼츠를 만듭니다. 한 편은 5초짜리 장면 7개입니다. 장면 생성부터 조립까지 맡는 AI 영상 파이프라인을 개발하고 있습니다.</span><span lang="en">We make vertical knowledge shorts that explain building and civil-engineering principles through 3D cross-sections. Each episode is seven 5-second scenes. We are building an AI video pipeline that generates and assembles them.</span></p>
+        <p class="now"><span lang="ko">2026년 12월 현재 개발 단계이며, 첫 에피소드를 테스트 렌더링하고 있습니다.</span><span lang="en">As of December 2026 we are in development, test-rendering the first episode.</span></p>
+        <div class="tabs" role="group" aria-label="언어 / Language">
+          <button type="button" data-setlang="ko" aria-pressed="true">한국어</button>
+          <button type="button" data-setlang="en" aria-pressed="false">English</button>
+        </div>
+      </div>
+
+      <figure class="card lift board" id="board" data-scene="1">
+        <div class="card-head"><span>EXAMPLE STORYBOARD</span><span class="count"><b>1</b> / 7</span></div>
+        <div class="body">
+          <div class="plate">
+            <div class="frame">
+              <p class="sr"><span lang="ko">고층 건물의 단면도입니다. 위에서부터 바닥판, 기둥과 코어, 기초판, 말뚝, 암반이 보입니다.</span><span lang="en">A cross-section of a tower. From the top: floor slabs, columns and core, foundation slab, piles and bedrock.</span></p>
+              <svg class="dwg" viewBox="0 0 352 640" aria-hidden="true" focusable="false">
+                <defs>
+                  <pattern id="p-fill" width="16" height="14" patternUnits="userSpaceOnUse"><circle class="ph" cx="3" cy="4" r="1"/><circle class="ph" cx="11" cy="11" r="1"/></pattern>
+                  <pattern id="p-clay" width="20" height="10" patternUnits="userSpaceOnUse"><path class="pl" d="M2 3h8M12 8h6"/></pattern>
+                  <pattern id="p-rock" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path class="pl" d="M0 4.5h9"/></pattern>
+                  <marker id="ah" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" viewBox="0 0 8 8" refX="7" refY="4" orient="auto"><path class="ff" d="M0 0L8 4L0 8z"/></marker>
+                </defs>
+                <!-- 지반: 매립토, 연약 점토, 암반 -->
+                <rect x="0" y="400" width="352" height="68" fill="url(#p-fill)"/>
+                <path d="M0 468H352V551L312 545L268 550L220 542L176 549L128 543L84 550L40 544L0 552z" fill="url(#p-clay)"/>
+                <path d="M0 552L40 544L84 550L128 543L176 549L220 542L268 550L312 545L352 551V640H0z" fill="url(#p-rock)"/>
+                <path class="thin" stroke-dasharray="5 4" d="M0 468H352"/>
+                <path class="ln rockline" d="M0 552L40 544L84 550L128 543L176 549L220 542L268 550L312 545L352 551"/>
+                <path class="gl" d="M0 400H101M251 400H352"/>
+                <!-- 구조: 바닥판, 기둥, 코어, 기초판, 말뚝 -->
+                <rect class="void" x="104" y="400" width="144" height="28"/>
+                <g class="cut slabs">
+                  <rect x="101.5" y="146" width="149" height="4"/>
+                  <rect x="104" y="174.5" width="144" height="3"/>
+                  <rect x="104" y="202.5" width="144" height="3"/>
+                  <rect x="104" y="230.5" width="144" height="3"/>
+                  <rect x="104" y="258.5" width="144" height="3"/>
+                  <rect x="104" y="286.5" width="144" height="3"/>
+                  <rect x="104" y="314.5" width="144" height="3"/>
+                  <rect x="104" y="342.5" width="144" height="3"/>
+                  <rect x="104" y="370.5" width="144" height="3"/>
+                  <rect x="104" y="398.5" width="144" height="3"/>
+                </g>
+                <rect class="shaft" x="162.5" y="139" width="27" height="289"/>
+                <g class="cut cols">
+                  <rect x="101.5" y="148" width="5" height="280"/>
+                  <rect x="245.5" y="148" width="5" height="280"/>
+                </g>
+                <g class="cut core">
+                  <rect x="157.5" y="136" width="5" height="292"/>
+                  <rect x="189.5" y="136" width="5" height="292"/>
+                  <rect x="157.5" y="136" width="37" height="3"/>
+                </g>
+                <rect class="cut mat" x="88" y="428" width="176" height="20"/>
+                <g class="cut piles">
+                  <rect x="99" y="448" width="10" height="124"/>
+                  <rect x="135" y="448" width="10" height="124"/>
+                  <rect x="171" y="448" width="10" height="124"/>
+                  <rect x="207" y="448" width="10" height="124"/>
+                  <rect x="243" y="448" width="10" height="124"/>
+                </g>
+                <path class="ln" d="M303 388h14l-7 11z"/>
+                <text x="322" y="397">GL</text>
+                <text x="10" y="444" lang="ko">매립토</text><text x="10" y="444" lang="en">Fill</text>
+                <text x="10" y="516" lang="ko">연약 점토</text><text x="10" y="516" lang="en">Soft clay</text>
+                <text x="10" y="610" lang="ko">암반</text><text x="10" y="610" lang="en">Bedrock</text>
+                <!-- 장면 2: 바닥판에 실리는 무게 -->
+                <g class="f f2">
+                  <path class="fa" marker-end="url(#ah)" d="M132 186V201"/><path class="fa" marker-end="url(#ah)" d="M220 186V201"/>
+                  <path class="fa" marker-end="url(#ah)" d="M132 242V257"/><path class="fa" marker-end="url(#ah)" d="M220 242V257"/>
+                  <path class="fa" marker-end="url(#ah)" d="M132 298V313"/><path class="fa" marker-end="url(#ah)" d="M220 298V313"/>
+                  <path class="fa" marker-end="url(#ah)" d="M132 354V369"/><path class="fa" marker-end="url(#ah)" d="M220 354V369"/>
+                </g>
+                <!-- 장면 3: 기둥이 받는 힘. 한 층 내려갈 때마다 한 칸씩 커진다 -->
+                <g class="f f3">
+                  <polygon class="ff" points="101.5,148 98.5,148 98.5,176 95.5,176 95.5,204 92.5,204 92.5,232 89.5,232 89.5,260 86.5,260 86.5,288 83.5,288 83.5,316 80.5,316 80.5,344 77.5,344 77.5,372 74.5,372 74.5,400 101.5,400"/>
+                  <polygon class="ff" points="250.5,148 253.5,148 253.5,176 256.5,176 256.5,204 259.5,204 259.5,232 262.5,232 262.5,260 265.5,260 265.5,288 268.5,288 268.5,316 271.5,316 271.5,344 274.5,344 274.5,372 277.5,372 277.5,400 250.5,400"/>
+                </g>
+                <!-- 장면 4: 옆에서 부는 바람. 높을수록 세다 -->
+                <g class="f f4">
+                  <path class="fa" marker-end="url(#ah)" d="M36 162H95"/>
+                  <path class="fa" marker-end="url(#ah)" d="M41 190H95"/>
+                  <path class="fa" marker-end="url(#ah)" d="M46 218H95"/>
+                  <path class="fa" marker-end="url(#ah)" d="M51 246H95"/>
+                  <path class="fa" marker-end="url(#ah)" d="M56 274H95"/>
+                  <path class="fa" marker-end="url(#ah)" d="M61 302H95"/>
+                  <path class="fa" marker-end="url(#ah)" d="M66 330H95"/>
+                  <path class="fa" marker-end="url(#ah)" d="M71 358H95"/>
+                  <path class="fa" marker-end="url(#ah)" d="M76 386H95"/>
+                </g>
+                <!-- 장면 5: 네 줄로 내려온 힘이 기초판 아래로 넓게 퍼진다 -->
+                <g class="f f5">
+                  <path class="fa" marker-end="url(#ah)" d="M113 405V424"/><path class="fa" marker-end="url(#ah)" d="M151 405V424"/>
+                  <path class="fa" marker-end="url(#ah)" d="M201 405V424"/><path class="fa" marker-end="url(#ah)" d="M239 405V424"/>
+                  <path class="fa" marker-end="url(#ah)" d="M93 451V464"/><path class="fa" marker-end="url(#ah)" d="M122 451V464"/>
+                  <path class="fa" marker-end="url(#ah)" d="M158 451V464"/><path class="fa" marker-end="url(#ah)" d="M194 451V464"/>
+                  <path class="fa" marker-end="url(#ah)" d="M230 451V464"/><path class="fa" marker-end="url(#ah)" d="M259 451V464"/>
+                </g>
+                <!-- 장면 6·7: 말뚝을 타고 암반까지 -->
+                <g class="f f6 f7">
+                  <path class="flow" d="M104 450V568"/><path class="flow" d="M140 450V568"/><path class="flow" d="M176 450V568"/><path class="flow" d="M212 450V568"/><path class="flow" d="M248 450V568"/>
+                  <path class="fa" marker-end="url(#ah)" d="M104 576V590"/><path class="fa" marker-end="url(#ah)" d="M140 576V590"/><path class="fa" marker-end="url(#ah)" d="M176 576V590"/><path class="fa" marker-end="url(#ah)" d="M212 576V590"/><path class="fa" marker-end="url(#ah)" d="M248 576V590"/>
+                </g>
+                <!-- 장면 7: 하중 경로 전체 -->
+                <g class="f f7">
+                  <path class="flow" d="M104 152V426"/><path class="flow" d="M248 152V426"/>
+                  <path class="flow" d="M160 140V426"/><path class="flow" d="M192 140V426"/>
+                </g>
+              </svg>
+              <ol class="caps">
+                {scenes.map(s => <li><span lang="ko">{s.ko}</span><span lang="en">{s.en}</span></li>)}
+              </ol>
+            </div>
+            <div class="dim dim-v" aria-hidden="true"><span>1280</span></div>
+            <div class="dim dim-h" aria-hidden="true"><span>704</span></div>
+          </div>
+          <div class="reel">
+            {scenes.map((_, i) => (
+              <button class={i === 0 ? 'seg is-now' : 'seg'} type="button" aria-label={`장면 ${i + 1}`} data-ko={`장면 ${i + 1}`} data-en={`Scene ${i + 1}`}><i></i></button>
+            ))}
+          </div>
+          <button class="pp" type="button">
+            <span class="l-play"><span lang="ko">재생</span><span lang="en">Play</span></span>
+            <span class="l-pause"><span lang="ko">일시정지</span><span lang="en">Pause</span></span>
+            <span class="l-replay"><span lang="ko">처음부터 다시 보기</span><span lang="en">Replay</span></span>
+          </button>
+        </div>
+        <figcaption class="card-foot"><span lang="ko">예시 스토리보드입니다. 파이프라인이 생성한 영상이 아니라, 형식을 설명하려고 그린 도해입니다.</span><span lang="en">Example storyboard. This is a diagram drawn to explain the format, not footage from the pipeline.</span></figcaption>
+      </figure>
+    </section>
+
+    <section class="container sec" id="pipeline">
+      <div class="section-head">
+        <div class="titles"><span class="eyebrow">PIPELINE</span><h2><span lang="ko">한 편이 만들어지는 순서</span><span lang="en">How an episode is made</span></h2></div>
+      </div>
+      <ol class="log-list steps">
+        {steps.map((s, i) => (
+          <li class="log-row">
+            <span class="no">STEP {two(i + 1)}</span>
+            <span class="title"><span lang="ko">{s.title.ko}</span><span lang="en">{s.title.en}</span></span>
+            <span class="desc"><span lang="ko">{s.desc.ko}</span><span lang="en">{s.desc.en}</span></span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="band" id="format">
+      <div class="container">
+        <div class="section-head">
+          <div class="titles"><span class="eyebrow light">EPISODE FORMAT</span><h2><span lang="ko">영상 규격</span><span lang="en">Episode format</span></h2></div>
+        </div>
+        <div class="card spec">
+          <div class="grid">
+            <div class="stat wide"><small><span lang="ko">화면 크기 (px, 세로)</span><span lang="en">Frame size (px, vertical)</span></small><b>704 × 1280</b></div>
+            <div class="stat"><small><span lang="ko">장면 수</span><span lang="en">Scenes</span></small><b>7</b></div>
+            <div class="stat"><small><span lang="ko">장면 길이</span><span lang="en">Scene length</span></small><b>5<span class="unit"><span lang="ko">초</span><span lang="en">s</span></span></b></div>
+            <div class="stat"><small><span lang="ko">전체 길이</span><span lang="en">Runtime</span></small><b>35<span class="unit"><span lang="ko">초</span><span lang="en">s</span></span></b></div>
+          </div>
+          {specs.map(r => (
+            <div class="rule">
+              <span class="k"><span lang="ko">{r.k.ko}</span><span lang="en">{r.k.en}</span></span>
+              <span class="v"><span lang="ko">{r.v.ko}</span><span lang="en">{r.v.en}</span></span>
+            </div>
+          ))}
+        </div>
+        <p class="para"><span lang="ko">영상 생성은 GPU가 있어야 돌아갑니다. 지금은 대여한 클라우드 GPU(RTX 4090)에서 테스트합니다. 14B 모델로 옮기고 대기열을 상시로 돌리려면 지금보다 훨씬 많은 GPU 시간이 필요합니다.</span><span lang="en">Video generation needs a GPU. We currently test on a rented cloud GPU (RTX 4090). Moving to the 14B model and keeping the queue running around the clock will take far more GPU time than we use today.</span></p>
+      </div>
+    </section>
+
+    <section class="container sec" id="status">
+      <div class="section-head">
+        <div class="titles"><span class="eyebrow">STATUS</span><h2><span lang="ko">지금 어디까지 왔나</span><span lang="en">Where things stand</span></h2></div>
+      </div>
+      <ol class="log-list stages">
+        {stages.map(s => (
+          <li class="log-row">
+            <span class={s.on ? 'status' : 'status done'}><span lang="ko">{s.label.ko}</span><span lang="en">{s.label.en}</span></span>
+            <span class="title"><span lang="ko">{s.text.ko}</span><span lang="en">{s.text.en}</span></span>
+          </li>
+        ))}
+      </ol>
+      <p class="fine"><span lang="ko">2026년 12월 기준</span><span lang="en">As of December 2026</span></p>
+    </section>
+
+    <section class="container about" id="contact">
+      <div class="card">
+        <div class="who">
+          <span class="eyebrow">WHO</span>
+          <h2><span lang="ko">만드는 곳</span><span lang="en">Who makes this</span></h2>
+          <p><span lang="ko">개발자 한 명이 기획, 개발, 운영을 모두 맡는 1인 스튜디오입니다. 외부 투자 없이 자체 자금으로 운영합니다.</span><span lang="en">A one-person studio. One developer handles planning, engineering and operations, with no outside investment.</span></p>
+        </div>
+        <div class="org">
+          <div class="rule"><span class="k"><span lang="ko">상호</span><span lang="en">Business name</span></span><span class="v"><span lang="ko">촉디</span><span lang="en">Chok Dee</span></span></div>
+          {SITE.contactEmail && <div class="rule"><span class="k"><span lang="ko">문의</span><span lang="en">Contact</span></span><span class="v"><a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a></span></div>}
+          <p class="fine">© 2026 <span lang="ko">촉디</span><span lang="en">Chok Dee</span></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</Base>
+
+<style>
+  .studio{word-break:keep-all;overflow-wrap:break-word}
+  .studio[data-lang="ko"] [lang="en"],.studio[data-lang="en"] [lang="ko"]{display:none}
+  .studio h1,.studio h2{text-wrap:balance}
+  ol{list-style:none;margin:0;padding:0}
+  .now{margin:0;max-width:560px;padding-left:14px;border-left:3px solid var(--accent);font-size:15px;line-height:1.7;color:var(--muted)}
+  .sec{padding-top:56px;padding-bottom:56px;display:flex;flex-direction:column;gap:24px}
+
+  /* 예시 스토리보드 카드 */
+  .board{flex:1 1 320px;min-width:0;max-width:400px;margin:0}
+  .board .count{color:var(--accent)}
+  .board .count b{font-weight:600}
+  .board .body{padding:20px 20px 16px;display:flex;flex-direction:column}
+  .plate{display:grid;grid-template-columns:minmax(0,1fr) 26px;grid-template-rows:auto 26px}
+  .frame{grid-area:1/1;position:relative;aspect-ratio:704/1280;border:1.5px solid var(--ink);border-radius:4px;background:var(--white);overflow:hidden;container-type:inline-size}
+  /* 치수선: 실제 영상 크기(704 × 1280) */
+  .dim{position:relative;display:grid;place-items:center;font-family:var(--mono);font-size:12px;line-height:1;color:var(--muted)}
+  .dim span{position:relative;background:var(--white)}
+  .dim-v{grid-area:1/2}
+  .dim-v::before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px solid var(--muted-2)}
+  .dim-v::after{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 5px);width:11px;border-top:1px solid var(--muted-2);border-bottom:1px solid var(--muted-2)}
+  .dim-v span{padding:7px 0;writing-mode:vertical-rl;transform:rotate(180deg)}
+  .dim-h{grid-area:2/1}
+  .dim-h::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--muted-2)}
+  .dim-h::after{content:"";position:absolute;left:0;right:0;top:calc(50% - 5px);height:11px;border-left:1px solid var(--muted-2);border-right:1px solid var(--muted-2)}
+  .dim-h span{padding:0 7px}
+  .sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  /* 자막: 지금 장면 한 줄만 보이고, 나머지는 화면 낭독기에만 읽힌다 */
+  .caps{position:absolute;inset:0 0 auto 0;height:19.4%;padding:12px 14px 0;font-weight:500;font-size:15px;font-size:clamp(13px,4.9cqi,16px);line-height:1.5}
+  .caps li{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .board[data-scene="1"] .caps li:nth-child(1),.board[data-scene="2"] .caps li:nth-child(2),.board[data-scene="3"] .caps li:nth-child(3),.board[data-scene="4"] .caps li:nth-child(4),.board[data-scene="5"] .caps li:nth-child(5),.board[data-scene="6"] .caps li:nth-child(6),.board[data-scene="7"] .caps li:nth-child(7){position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal}
+
+  /* 도해 */
+  .dwg{display:block;width:100%;height:100%}
+  .dwg .cut{fill:var(--ink);transition:fill .2s}
+  .dwg .ln{fill:none;stroke:var(--ink);stroke-width:1.5}
+  .dwg .gl{fill:none;stroke:var(--ink);stroke-width:2.5}
+  .dwg .thin{fill:none;stroke:var(--muted-2);stroke-width:1}
+  .dwg .void{fill:var(--white)}
+  .dwg .shaft{fill:var(--grid)}
+  .dwg .ph{fill:var(--muted-2)}
+  .dwg .pl{fill:none;stroke:var(--line);stroke-width:1}
+  .dwg text{font:500 12px var(--sans);fill:var(--muted);stroke:var(--white);stroke-width:4px;paint-order:stroke}
+  .dwg .fa{fill:none;stroke:var(--accent);stroke-width:2}
+  .dwg .ff{fill:var(--accent)}
+  .dwg .flow{fill:none;stroke:var(--white);stroke-width:1.6;stroke-dasharray:4 10;animation:studio-flow 1s linear infinite}
+  @keyframes studio-flow{to{stroke-dashoffset:-14}}
+  .dwg .f{display:none}
+  .board[data-scene="2"] .f2,.board[data-scene="3"] .f3,.board[data-scene="4"] .f4,.board[data-scene="5"] .f5,.board[data-scene="6"] .f6,.board[data-scene="7"] .f7{display:inline}
+  /* 힘을 보여 주는 장면에서는 구조를 흐리게 하고, 지금 설명하는 부재만 강조색으로 칠한다 */
+  .board:not([data-scene="1"]) .cut{fill:var(--muted-2)}
+  .board[data-scene="2"] .slabs,.board[data-scene="3"] .cols,.board[data-scene="4"] .core,.board[data-scene="5"] .mat,.board[data-scene="6"] .piles,.board[data-scene="7"] .cols,.board[data-scene="7"] .core,.board[data-scene="7"] .mat,.board[data-scene="7"] .piles{fill:var(--accent)}
+  .board[data-scene="6"] .rockline,.board[data-scene="7"] .rockline{stroke:var(--accent);stroke-width:3}
+
+  /* 진행 막대: 장면마다 5초. 이 막대의 애니메이션이 곧 시계다 */
+  .reel{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-right:26px}
+  .seg{appearance:none;border:0;background:none;padding:12px 0;cursor:pointer}
+  .seg i{display:block;position:relative;height:5px;background:var(--line);border-radius:1px;overflow:hidden}
+  .seg i::after{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:left}
+  .seg.is-past i::after,.seg.is-now i::after{transform:scaleX(1)}
+  .board[data-state="playing"] .seg.is-now i::after,.board[data-state="paused"] .seg.is-now i::after{animation:studio-fill 5s linear forwards}
+  .board[data-state="paused"] .seg.is-now i::after{animation-play-state:paused}
+  @keyframes studio-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  .pp{align-self:flex-start;min-height:40px;padding:0 16px;border:1.5px solid var(--ink);border-radius:4px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:14px;font-weight:500;cursor:pointer}
+  .pp:hover{background:var(--white)}
+  .board:not([data-state]) .pp{visibility:hidden}
+  .pp .l-pause,.pp .l-replay{display:none}
+  .board[data-state="playing"] .l-play,.board[data-state="done"] .l-play{display:none}
+  .board[data-state="playing"] .l-pause,.board[data-state="done"] .l-replay{display:inline}
+
+  /* 제작 순서, 현재 단계: 실험 로그 목록과 같은 줄 모양 */
+  .steps .log-row:hover,.stages .log-row:hover{background:none}
+  .steps .title{flex:0 0 8.5em}
+  .steps .desc{flex:1 1 320px;min-width:0;line-height:1.6;color:var(--ink-2)}
+  .stages .status{min-width:92px}
+  .studio .fine{margin:0}
+
+  /* 영상 규격 */
+  .spec{max-width:780px;color:var(--ink)}
+  /* 좁은 화면에서는 '704 × 1280'이 한 칸에 안 들어가므로 첫 줄을 통째로 쓴다 */
+  .spec .grid{padding:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;border-bottom:1px dashed var(--muted-2)}
+  .spec .stat.wide{grid-column:1/-1}
+  @media(min-width:700px){.spec .grid{grid-template-columns:1.7fr 1fr 1fr 1fr}.spec .stat.wide{grid-column:auto}}
+  .spec .stat b{white-space:nowrap}
+  .spec .unit{margin-left:3px;font-family:var(--sans);font-size:14px;font-weight:400;color:var(--muted)}
+  .spec .rule{padding:13px 20px}
+  .spec .rule:last-child{border-bottom:0}
+  .spec .rule .k,.org .rule .k{width:112px;font-size:13px;color:var(--accent)}
+  .spec .v,.org .v{flex:1 1 200px;min-width:0}
+  .band .para{margin:0;max-width:640px;font-size:16px;line-height:1.7;color:var(--grid)}
+
+  /* 만드는 곳 */
+  .org{flex:1 1 280px;min-width:0;display:flex;flex-direction:column;justify-content:center}
+  .org .rule{padding:14px 0}
+  .org .rule:first-child{border-top:1px solid var(--line)}
+  .org .fine{margin-top:14px;font-size:14px;color:var(--muted)}
+
+  @media (prefers-reduced-motion:reduce){
+    .studio *,.studio *::before,.studio *::after{animation:none!important;transition:none!important}
+    .pp{display:none}
+  }
+</style>
+
+<script>
+  // 언어: 주소(?lang=en, #en) → 지난번 선택 → 브라우저 언어 순으로 정한다.
+  type Lang = 'ko' | 'en';
+  const root = document.getElementById('studio') as HTMLElement;
+  const KEY = 'studio-lang';
+  const isLang = (v: unknown): v is Lang => v === 'ko' || v === 'en';
+
+  function setLang(l: Lang, save: boolean) {
+    root.dataset.lang = l;
+    root.lang = l;
+    document.title = (l === 'ko' ? root.dataset.titleKo : root.dataset.titleEn) ?? document.title;
+    root.querySelectorAll<HTMLElement>('[data-setlang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setlang === l)));
+    root.querySelectorAll<HTMLElement>('[data-ko][data-en]').forEach(el => el.setAttribute('aria-label', el.dataset[l] ?? ''));
+    if (save) { try { localStorage.setItem(KEY, l); } catch { /* 저장이 막힌 브라우저에서는 이번 방문에만 적용 */ } }
+  }
+
+  let lang: unknown = new URLSearchParams(location.search).get('lang');
+  if (!isLang(lang)) lang = location.hash.slice(1);
+  if (!isLang(lang)) { try { lang = localStorage.getItem(KEY); } catch { lang = null; } }
+  if (!isLang(lang)) lang = (navigator.language || 'ko').toLowerCase().startsWith('ko') ? 'ko' : 'en';
+  setLang(lang as Lang, false);
+  root.querySelectorAll<HTMLElement>('[data-setlang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.setlang as Lang, true)));
+
+  // 예시 스토리보드: 7장면 × 5초. 진행 막대의 CSS 애니메이션이 끝나면 다음 장면으로 넘어간다.
+  const board = document.getElementById('board') as HTMLElement;
+  const segs = Array.from(board.querySelectorAll<HTMLElement>('.seg'));
+  const count = board.querySelector('.count b') as HTMLElement;
+  const pp = board.querySelector('.pp') as HTMLElement;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur = 1;
+
+  function show(i: number) {
+    cur = i;
+    board.dataset.scene = String(i);
+    count.textContent = String(i);
+    segs.forEach((s, k) => {
+      s.classList.remove('is-now');
+      s.classList.toggle('is-past', k < i - 1);
+      if (k === i - 1) s.setAttribute('aria-current', 'true'); else s.removeAttribute('aria-current');
+    });
+    void board.offsetWidth; // 같은 장면을 다시 골라도 막대가 처음부터 차게 한다
+    segs[i - 1].classList.add('is-now');
+  }
+  const setState = (s: 'idle' | 'playing' | 'paused' | 'done') => { board.dataset.state = s; };
+
+  segs.forEach((s, k) => s.addEventListener('click', () => { show(k + 1); setState(still ? 'idle' : 'playing'); }));
+  pp.addEventListener('click', () => {
+    const s = board.dataset.state;
+    if (s === 'playing') setState('paused');
+    else if (s === 'done') { show(1); setState('playing'); }
+    else setState('playing');
+  });
+  board.addEventListener('animationend', e => {
+    if (e.animationName !== 'studio-fill') return;
+    if (cur < segs.length) show(cur + 1); else setState('done');
+  });
+  setState(still ? 'idle' : 'playing');
+</script>
