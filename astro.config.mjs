@@ -21,7 +21,8 @@ export default defineConfig({
   integrations: [
     sitemap({
       customPages: toolPages,
-      filter: page => thPosts > 0 || !page.includes('/th/'),
+      // /studio/ 는 회사 소개 페이지다. 검색 유입용이 아니라서 사이트맵에 넣지 않는다 (넣으려면 앞 조건을 지운다)
+      filter: page => !page.endsWith('/studio/') && (thPosts > 0 || !page.includes('/th/')),
       // 글 주소에 든 날짜(/log/YYYY-MM-DD-…)를 lastmod로 쓴다
       serialize(item) {
         const m = item.url.match(/\/log\/(\d{4}-\d{2}-\d{2})-/);
