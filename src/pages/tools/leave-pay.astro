@@ -3,8 +3,8 @@
 import Base from '../../layouts/Base.astro';
 import { RULES, MODES, FLOOR, BASIS_YEAR, AS_OF, MAX_MONTHS, DEFAULT_WAGE, SOURCES, ruleLabel, won } from '../../lib/leavePay';
 const year = BASIS_YEAR ?? '[기준 연도]';
-const title = `육아휴직 급여 계산기 ${year} — 일반·부모 함께(6+6)·한부모 | leave-lab`;
-const description = `월 통상임금과 휴직 기간을 넣으면 달마다 받는 육아휴직 급여와 총액을 바로 보여 줍니다. ${year}년 고용24 기준 구간별 지급률과 상한·하한, 부모 함께(6+6)와 한부모 특례까지 반영했습니다.`;
+const title = `육아휴직 급여 계산기 ${year} | 월별 수령액·총액 바로 계산`;
+const description = `월 통상임금과 휴직 기간만 넣으면 달마다 받는 육아휴직 급여와 총액이 바로 나옵니다. ${year}년 고용24 기준 상한·하한, 부모 함께(6+6), 한부모 특례까지 반영했습니다.`;
 const siteUrl = Astro.site?.href ?? 'https://leave-lab.com/';
 const pageUrl = new URL(Astro.url.pathname, siteUrl).href;
 const schema = [
