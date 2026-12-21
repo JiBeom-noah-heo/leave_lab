@@ -23,6 +23,8 @@ const s = statusOf(d);
 const cat = categoryOf(d);
 const hasCard = Boolean(d.hypothesis || d.method || d.result);
 const ads = import.meta.env.PUBLIC_ADSENSE_CLIENT;
+// 본문 광고 단위는 소유권 확인(PUBLIC_ADSENSE_CLIENT)과 따로 켠다. 승인 뒤 광고 배치를 정할 때 PUBLIC_ADSENSE_UNITS=on
+const adUnits = import.meta.env.PUBLIC_ADSENSE_UNITS === 'on';
 const siteUrl = Astro.site?.href ?? 'https://leave-lab.com/';
 const pageUrl = new URL(Astro.url.pathname, siteUrl).href;
 
@@ -123,7 +125,7 @@ const schema = [
     </div>
 
     {d.tags.length > 0 && <div class="tags">{d.tags.map(tag => <span>#{tag}</span>)}</div>}
-    {ads && <div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client={ads} data-ad-format="auto" data-full-width-responsive="true"></ins><script is:inline>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>}
+    {ads && adUnits && <div class="ad"><ins class="adsbygoogle" style="display:block" data-ad-client={ads} data-ad-format="auto" data-full-width-responsive="true"></ins><script is:inline>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>}
 
     {d.sources.length > 0 && (
       <section class="card sources" aria-label="출처">

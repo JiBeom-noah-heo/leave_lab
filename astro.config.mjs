@@ -3,8 +3,13 @@ import sitemap from '@astrojs/sitemap';
 import { readdirSync, readFileSync } from 'node:fs';
 import rehypeSummary from './src/lib/rehypeSummary.mjs';
 import remarkGfm from 'remark-gfm';
+import { loadEnv } from 'vite';
+import adsenseStatic from './src/lib/adsenseStatic.mjs';
 
 const site = 'https://leave-lab.com';
+
+// 애드센스 게시자 ID. Base.astro·ads.txt와 같은 변수(.env 또는 Cloudflare Pages 빌드 환경변수)를 읽는다
+const adsClient = loadEnv('production', process.cwd(), 'PUBLIC_').PUBLIC_ADSENSE_CLIENT;
 
 // 태국어 글이 없으면 /th/는 사이트맵에서 뺀다 (빈 페이지를 검색엔진에 내지 않는다)
 const thPosts = (() => {
@@ -19,6 +24,7 @@ const toolPages = registry.filter(t => !t.file.endsWith('/')).map(t => `${site}/
 export default defineConfig({
   site,
   integrations: [
+    adsenseStatic(adsClient),
     sitemap({
       customPages: toolPages,
       // /studio/ 는 회사 소개 페이지다. 검색 유입용이 아니라서 사이트맵에 넣지 않는다 (넣으려면 앞 조건을 지운다)
